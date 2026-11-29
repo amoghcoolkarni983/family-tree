@@ -1,1 +1,115 @@
-# family-tree
+# Kulkarni family archive
+
+## Complete family tree
+
+GitHub renders the complete archive below as a graph. Arrows show the recorded parent-child links; spouse links appear when spouses are added. The diagram includes every person in the selected archive, including separate branches.
+
+<!-- family-tree:start -->
+Archive: **19 people**.
+
+```mermaid
+flowchart TB
+    p0["Ramchandra"]
+    p1["Gopalrao"]
+    p2["Murlidhar"]
+    p3["Bhimrao"]
+    p4["Prabhakar"]
+    p5["Sudhakar"]
+    p6["Kamalakar"]
+    p7["Chaya"]
+    p8["Ashok"]
+    p9["Maya"]
+    p10["Umesh"]
+    p11["Ramesh"]
+    p12["Unnamed person"]
+    p13["Anil<br/>Dattak from Bhimrao"]
+    p14["Amogh"]
+    p15["Anagha"]
+    p16["ANITA KULKARNI<br/>“SHELU SHRINIVAS KULKARNI”"]
+    p17["SHANTABAI KULKARNI<br/>“GUBBI”"]
+    p18["GAJENDRAGADKAR<br/>“GAJENDRAGADKAR”<br/>In memory"]
+    p0 --> p3
+    p3 ---|Spouses| p17
+    p0 --> p4
+    p0 --> p5
+    p0 --> p6
+    p3 --> p7
+    p7 ---|Spouses| p18
+    p3 --> p8
+    p8 ---|Spouses| p16
+    p3 --> p9
+    p4 --> p10
+    p4 --> p11
+    p5 --> p12
+    p2 --> p13
+    p8 --> p14
+    p8 --> p15
+    classDef member fill:#f0f4e9,stroke:#839773,color:#263f35,rx:8,ry:8
+    class p0,p1,p2,p3,p4,p5,p6,p7,p8,p9,p10,p11,p12,p13,p14,p15,p16,p17,p18 member
+```
+<!-- family-tree:end -->
+
+A local family tree app built with plain HTML, CSS and JavaScript. Includes the people from the October 2022 draw.io tree, light/dark themes, searchable names and nicknames, a collapsible family graph, branch focus, full-screen viewing, profile editing, and JSON backup/restore.
+
+## Run with SQLite
+
+Requires Python 3.9 or newer. No packages, build step, or cloud service needed.
+
+```sh
+python3 server.py
+```
+
+Open **http://localhost:8000**. A database snapshot is included at `database/family.sqlite3`. On first run, it is copied to `data/family.sqlite3`, which holds your local working data. Existing local databases are preserved. Stop the server with Ctrl+C. To change the port or database location:
+
+```sh
+python3 server.py --port 8080 --db /path/to/family.sqlite3
+```
+
+The server listens only on this computer. Use **Export backup** for portable JSON copies; **Restore backup** replaces the current tree after confirmation. Keep regular backups. Changes save automatically; a message confirms success. Simultaneous browser windows are protected against overwriting newer database changes; reload a stale window before editing it again.
+
+## Open without a server
+
+Open `index.html` directly in a browser. The app then saves in that browser's local storage. This is separate from SQLite: export a backup and restore it in the server version to transfer changes. Browser storage can be cleared by your browser. No external assets, fonts, or libraries are required by the new app. The preserved original draw.io HTML viewer may require internet access.
+
+## Data and relationships
+
+The original drawing is preserved. It contains 15 names and one unnamed box. Parents inferred from diagram lines/placement are documented in profile notes for review. Anil's original “Dattak from Bhimrao” note is preserved under Murlidhar; adoption is a note rather than a separate relationship type. No birth dates or places were invented.
+
+## Add and edit family members
+
+- Select a person and choose **Edit details**. Only their name is required.
+- Record a nickname, degree/education, gender, and deceased status (Yes, No, or Not recorded).
+- Expand **Marriage & changed name** for a married name, spouse/partner name, and in-law family name. The original name remains searchable alongside the married name.
+- Choose **Add spouse** to create or link a partner. Spouses can have their own nickname, degree, gender, married name and deceased status.
+- Choose **Add child** on a profile or the **＋** on a graph card for a younger generation.
+- Choose **Add parent** for an older generation. When a parent is already recorded, the new person is inserted between them; review the Parent selection under Family connection & notes to change this.
+- The main **Add a person** button also lets you start a separate branch. Connect it later by editing its top person's Parent.
+- Use the children count to unfold a branch, **Focus** to view that person's descendants, **Parent branch** to go up, and **↗** for full-screen graph viewing. Escape exits full-screen viewing.
+- The **People** table includes gender, degree, married name, spouse/in-law family, and a Deceased column. Search accepts nicknames, married names, degrees, and spouse/in-law names as well as original names.
+
+Birth dates are not shown or requested. Any legacy birth values remain preserved in storage and backups. Gender and deceased status default to Not recorded; the app does not guess these for existing people. Existing SQLite databases upgrade automatically without replacing family records, and older JSON backups remain compatible. A local pre-upgrade safety copy is saved at `data/before-profile-upgrade.sqlite3` for this upgrade.
+
+The current relationship model supports one recorded parent per person. Each person can have one linked spouse/partner profile. Use **Add spouse** on a graph card or profile to create a new profile or link an existing person. Both directions of the relationship are saved together. Spouse details appear in the family card and open the spouse’s own editable profile. Use **Unlink spouse** to disconnect partners without deleting either record. Earlier name-only spouse notes remain preserved and can be expanded into full profiles; in-law family names remain text fields. Roots and branches lay out automatically, and deleting a person preserves their children as independent branches. Backups support up to 10,000 records and 100 generations; very large trees are easier to navigate with search and the people view. This is a local archive, not a multi-user hosted genealogy service.
+
+## Project structure
+
+- `index.html`, `styles.css`, `app.js`: frontend, with no framework or build tools.
+- `assets/family-data.js`: original imported data, used to seed new databases.
+- `server.py`: standard-library HTTP API and SQLite persistence, indexed parent/name columns, transactions, validation, revision checks.
+- `data/`: private database files, excluded from Git and HTTP serving.
+
+## Verify database behavior
+
+```sh
+python3 -m unittest -v
+```
+
+## Refresh the GitHub tree
+
+The README diagram is a snapshot. After changing family records, regenerate it from your local database and include the updated README in your next commit:
+
+```sh
+python3 update_readme_tree.py --db data/family.sqlite3
+```
+
+You can also read an exported backup with `--json /path/to/backup.json`, or use `python3 update_readme_tree.py` for the original seed tree. The generator reads the selected source without changing it and preserves the rest of this README. It includes every person, parent-child link and linked spouse. Local app edits alone do not update GitHub; GitHub displays the version that has been pushed.

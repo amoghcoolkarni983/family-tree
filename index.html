@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#263f35">
+  <title>Kulkarni · Our family tree</title>
+  <link rel="stylesheet" href="styles.css">
+  <script defer src="assets/family-data.js"></script>
+  <script defer src="app.js"></script>
+</head>
+<body>
+  <aside class="sidebar">
+    <a class="brand" aria-label="Kulkarni family archive" href="./index.html"><span class="brand-icon">♧</span><span>Kulkarni<span class="brand-sub">THE FAMILY ARCHIVE</span></span></a>
+    <div class="sidebar-label">OUR STORY</div>
+    <nav aria-label="Main navigation">
+      <button class="nav-item active" data-view="tree"><span>⌘</span> Family tree</button>
+      <button class="nav-item" data-view="people"><span>☷</span> All people <small id="nav-count">16</small></button>
+    </nav>
+    <div class="sidebar-note"><span class="little-tree">♧</span><h3>Every branch,<br>a story.</h3><p>A little place to remember where we come from, and the people who connect us.</p><div class="note-line"></div><span>EST. FROM YOUR 2022 TREE</span></div>
+    <div class="sidebar-bottom"><span class="status-dot"></span> Private & local <p>Your family stays on this device.</p></div>
+  </aside>
+
+  <main>
+    <header class="topbar"><div class="breadcrumb">Family archive <span>/</span> <strong id="view-label">Family tree</strong></div><button class="text-button" id="export-btn">↓ <span>Export backup</span></button></header>
+    <section class="intro"><div><div class="eyebrow">ROOTED IN FAMILY. CONNECTED THROUGH TIME.</div><h1>Our family tree<span>.</span></h1><p>Discover the people and connections that make us who we are.</p></div><button class="primary" id="add-btn"><span>＋</span> Add a person</button></section>
+    <section class="stats" aria-label="Family overview"><div><span class="stat-symbol">♧</span><strong id="people-count">16</strong><span>People in our tree</span></div><div><span class="stat-symbol">≋</span><strong id="generation-count">4</strong><span>Generations connected</span></div><div><span class="stat-symbol">⌂</span><strong>Kulkarni</strong><span>One shared story</span></div></section>
+
+    <section class="workspace" aria-label="Family explorer">
+      <div class="toolbar"><div class="view-tabs" role="group" aria-label="View"><button class="selected" data-view="tree">⌘ <span>Tree view</span></button><button data-view="people">☷ <span>People</span></button></div><label class="search"><span>⌕</span><input id="search" type="search" placeholder="Find someone in the family…" aria-label="Search family members"><kbd>/</kbd></label><button class="icon-button" id="fit-btn" title="Fit entire tree" aria-label="Fit entire tree">⛶</button><button class="icon-button" id="fullscreen-btn" title="Full screen graph" aria-label="Full screen graph">↗</button></div>
+      <div class="graph-tools" id="graph-tools"><label>Branch <select id="branch-select" aria-label="Choose family branch"></select></label><button id="up-branch" hidden>↑ Parent branch</button><span id="visible-count"></span><button id="expand-all">Expand all</button><button id="collapse-all">Fold branches</button></div>
+      <div class="tree-viewport" id="viewport" tabindex="0" aria-label="Family tree. Drag to pan, use zoom buttons to zoom."><div class="canvas-label">THE KULKARNI FAMILY <span>•</span> <span id="canvas-generations">4 GENERATIONS</span></div><div id="tree-stage"><div id="generation-guides" aria-hidden="true"></div><svg id="connections" aria-hidden="true"></svg><div id="nodes"></div></div><div class="empty-search" id="empty-search" hidden>No family members match your search.</div><div class="canvas-help">Drag to explore <span>·</span> ▸ Unfold a branch <span>·</span> ＋ Add a child</div><div class="zoom-controls"><button id="zoom-out" aria-label="Zoom out">−</button><output id="zoom-label">100%</output><button id="zoom-in" aria-label="Zoom in">＋</button></div></div>
+      <div id="people-view" hidden></div>
+      <footer class="workspace-footer"><span><i></i> Parent → child</span><span>♂ Male · ♀ Female · ○ Unspecified · In memory = deceased</span></footer>
+    </section>
+    <footer class="page-footer"><span>Made for the stories that deserve to stay.</span><div><button id="import-btn">↑ Restore backup</button><span>·</span><a href="Kulkarni-Family-Tree.drawio.html" target="_blank" rel="noopener">Original drawing ↗</a></div></footer>
+    <p class="source-note">Based on your original October 2022 drawing. Relationships inferred from its layout are marked for review in each profile.</p>
+  </main>
+
+  <div id="drawer-overlay" class="drawer-overlay" hidden></div>
+  <aside id="drawer" class="drawer" role="dialog" aria-modal="true" aria-label="Person details" hidden><button id="close-drawer" class="close-button" aria-label="Close profile">✕</button><div id="drawer-content"></div></aside>
+  <input id="import-file" type="file" accept="application/json,.json" hidden>
+  <div id="toast" role="status" hidden></div>
+</body>
+</html>
