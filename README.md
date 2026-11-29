@@ -5,7 +5,7 @@
 GitHub renders the complete archive below as a graph. Arrows show the recorded parent-child links; spouse links appear when spouses are added. The diagram includes every person in the selected archive, including separate branches.
 
 <!-- family-tree:start -->
-Archive: **19 people**.
+Archive: **35 people**.
 
 ```mermaid
 flowchart TB
@@ -28,6 +28,23 @@ flowchart TB
     p16["ANITA KULKARNI<br/>“SHELU SHRINIVAS KULKARNI”"]
     p17["SHANTABAI KULKARNI<br/>“GUBBI”"]
     p18["GAJENDRAGADKAR<br/>“GAJENDRAGADKAR”<br/>In memory"]
+    p19["RENUKA<br/>“RENU”"]
+    p20["KIMAYA KULKARNI<br/>“KIMU”"]
+    p21["MILIND R JOSHI<br/>“ACHARYA”"]
+    p22["KRISHNAVENI"]
+    p23["SUDHARMA"]
+    p24["ARCHANA"]
+    p25["APURVA"]
+    p26["SHRADHHA"]
+    p27["BHAKTI"]
+    p28["SAMANVIT KURULKAR"]
+    p29["( DATTAK ) ANIL MURLIDHAR KULKARNI"]
+    p30["ATHARV"]
+    p31["VEDIKA"]
+    p32["AKSHATA"]
+    p33["SHANKAR KURULKAR"]
+    p34["SONUBAI"]
+    p0 ---|Spouses| p34
     p0 --> p3
     p3 ---|Spouses| p17
     p0 --> p4
@@ -38,14 +55,29 @@ flowchart TB
     p3 --> p8
     p8 ---|Spouses| p16
     p3 --> p9
+    p9 ---|Spouses| p33
     p4 --> p10
     p4 --> p11
     p5 --> p12
     p2 --> p13
     p8 --> p14
+    p14 ---|Spouses| p19
     p8 --> p15
+    p15 ---|Spouses| p21
+    p14 --> p20
+    p15 --> p22
+    p15 --> p23
+    p7 --> p24
+    p7 --> p25
+    p9 --> p26
+    p9 --> p27
+    p9 --> p28
+    p3 --> p29
+    p29 ---|Spouses| p32
+    p29 --> p30
+    p29 --> p31
     classDef member fill:#f0f4e9,stroke:#839773,color:#263f35,rx:8,ry:8
-    class p0,p1,p2,p3,p4,p5,p6,p7,p8,p9,p10,p11,p12,p13,p14,p15,p16,p17,p18 member
+    class p0,p1,p2,p3,p4,p5,p6,p7,p8,p9,p10,p11,p12,p13,p14,p15,p16,p17,p18,p19,p20,p21,p22,p23,p24,p25,p26,p27,p28,p29,p30,p31,p32,p33,p34 member
 ```
 <!-- family-tree:end -->
 
