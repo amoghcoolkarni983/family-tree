@@ -5,20 +5,20 @@
 GitHub renders the complete archive below as a graph. Arrows show the recorded parent-child links; spouse links appear when spouses are added. The diagram includes every person in the selected archive, including separate branches.
 
 <!-- family-tree:start -->
-Archive: **35 people**.
+Archive: **53 people**.
 
 ```mermaid
 flowchart TB
     p0["Ramchandra"]
-    p1["Gopalrao"]
+    p1["KRISHNAJI<br/>“GOPALRAO”"]
     p2["Murlidhar"]
     p3["Bhimrao"]
     p4["Prabhakar"]
     p5["Sudhakar"]
     p6["Kamalakar"]
-    p7["Chaya"]
+    p7["ANUJA<br/>“CHAYA”"]
     p8["Ashok"]
-    p9["Maya"]
+    p9["SWETA<br/>“MAYA”"]
     p10["Umesh"]
     p11["Ramesh"]
     p12["Unnamed person"]
@@ -27,7 +27,7 @@ flowchart TB
     p15["Anagha"]
     p16["ANITA KULKARNI<br/>“SHELU SHRINIVAS KULKARNI”"]
     p17["SHANTABAI KULKARNI<br/>“GUBBI”"]
-    p18["GAJENDRAGADKAR<br/>“GAJENDRAGADKAR”<br/>In memory"]
+    p18["ANANT GAJENDRAGADKAR<br/>“GAJENDRAGADKAR”<br/>In memory"]
     p19["RENUKA<br/>“RENU”"]
     p20["KIMAYA KULKARNI<br/>“KIMU”"]
     p21["MILIND R JOSHI<br/>“ACHARYA”"]
@@ -44,6 +44,24 @@ flowchart TB
     p32["AKSHATA"]
     p33["SHANKAR KURULKAR"]
     p34["SONUBAI"]
+    p35["BALAVANTRAO"]
+    p36["SUNITA"]
+    p37["SAMPADA<br/>“Sony”"]
+    p38["BHAKTI<br/>“Mony”"]
+    p39["VASANTRAO KULKARNI<br/>In memory"]
+    p40["KALYANI<br/>“KALLAPA”<br/>In memory"]
+    p41["INDU"]
+    p42["MOHAN"]
+    p43["MEGHA"]
+    p44["KALPANA"]
+    p45["MADAN"]
+    p46["GURUPRASAD INAMDAR"]
+    p47["RAGHVENDRA KULKARNI"]
+    p48["KAVITA"]
+    p49["AARATI"]
+    p50["SAMARTH"]
+    p51["UNKNOWN NAME"]
+    p52["KEERTHI"]
     p0 ---|Spouses| p34
     p0 --> p3
     p3 ---|Spouses| p17
@@ -57,7 +75,9 @@ flowchart TB
     p3 --> p9
     p9 ---|Spouses| p33
     p4 --> p10
+    p10 ---|Spouses| p49
     p4 --> p11
+    p11 ---|Spouses| p48
     p5 --> p12
     p2 --> p13
     p8 --> p14
@@ -68,7 +88,9 @@ flowchart TB
     p15 --> p22
     p15 --> p23
     p7 --> p24
+    p24 ---|Spouses| p46
     p7 --> p25
+    p25 ---|Spouses| p47
     p9 --> p26
     p9 --> p27
     p9 --> p28
@@ -76,8 +98,22 @@ flowchart TB
     p29 ---|Spouses| p32
     p29 --> p30
     p29 --> p31
+    p1 --> p35
+    p35 ---|Spouses| p36
+    p35 --> p37
+    p35 --> p38
+    p1 --> p39
+    p39 ---|Spouses| p41
+    p1 --> p40
+    p39 --> p42
+    p39 --> p43
+    p39 --> p44
+    p39 --> p45
+    p10 --> p50
+    p10 --> p51
+    p11 --> p52
     classDef member fill:#f0f4e9,stroke:#839773,color:#263f35,rx:8,ry:8
-    class p0,p1,p2,p3,p4,p5,p6,p7,p8,p9,p10,p11,p12,p13,p14,p15,p16,p17,p18,p19,p20,p21,p22,p23,p24,p25,p26,p27,p28,p29,p30,p31,p32,p33,p34 member
+    class p0,p1,p2,p3,p4,p5,p6,p7,p8,p9,p10,p11,p12,p13,p14,p15,p16,p17,p18,p19,p20,p21,p22,p23,p24,p25,p26,p27,p28,p29,p30,p31,p32,p33,p34,p35,p36,p37,p38,p39,p40,p41,p42,p43,p44,p45,p46,p47,p48,p49,p50,p51,p52 member
 ```
 <!-- family-tree:end -->
 
