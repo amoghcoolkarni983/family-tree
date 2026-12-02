@@ -5,7 +5,7 @@
 GitHub renders the complete archive below as a graph. Arrows show the recorded parent-child links; spouse links appear when spouses are added. The diagram includes every person in the selected archive, including separate branches.
 
 <!-- family-tree:start -->
-Archive: **53 people**.
+Archive: **61 people**.
 
 ```mermaid
 flowchart TB
@@ -21,7 +21,7 @@ flowchart TB
     p9["SWETA<br/>“MAYA”"]
     p10["Umesh"]
     p11["Ramesh"]
-    p12["Unnamed person"]
+    p12["Sanjeev"]
     p13["Anil<br/>Dattak from Bhimrao"]
     p14["Amogh"]
     p15["Anagha"]
@@ -49,25 +49,37 @@ flowchart TB
     p37["SAMPADA<br/>“Sony”"]
     p38["BHAKTI<br/>“Mony”"]
     p39["VASANTRAO KULKARNI<br/>In memory"]
-    p40["KALYANI<br/>“KALLAPA”<br/>In memory"]
+    p40["KESHEV<br/>“KALLAPA”<br/>In memory"]
     p41["INDU"]
     p42["MOHAN"]
     p43["MEGHA"]
     p44["KALPANA"]
-    p45["MADAN"]
+    p45["MUKUND<br/>“MADAN”"]
     p46["GURUPRASAD INAMDAR"]
     p47["RAGHVENDRA KULKARNI"]
     p48["KAVITA"]
     p49["AARATI"]
     p50["SAMARTH"]
-    p51["UNKNOWN NAME"]
+    p51["SADHGURU"]
     p52["KEERTHI"]
+    p53["Radhabai<br/>“Baklabai”"]
+    p54["Indirabai<br/>In memory"]
+    p55["Karthik"]
+    p56["Sheelabai<br/>In memory"]
+    p57["Geeta"]
+    p58["Shruthi"]
+    p59["BANASHANKAR<br/>Now MANISHA"]
+    p60["ANUSUYA<br/>Now SARITA"]
     p0 ---|Spouses| p34
+    p1 ---|Spouses| p53
     p0 --> p3
     p3 ---|Spouses| p17
     p0 --> p4
+    p4 ---|Spouses| p54
     p0 --> p5
+    p5 ---|Spouses| p56
     p0 --> p6
+    p6 ---|Spouses| p57
     p3 --> p7
     p7 ---|Spouses| p18
     p3 --> p8
@@ -112,8 +124,12 @@ flowchart TB
     p10 --> p50
     p10 --> p51
     p11 --> p52
+    p11 --> p55
+    p5 --> p58
+    p1 --> p59
+    p1 --> p60
     classDef member fill:#f0f4e9,stroke:#839773,color:#263f35,rx:8,ry:8
-    class p0,p1,p2,p3,p4,p5,p6,p7,p8,p9,p10,p11,p12,p13,p14,p15,p16,p17,p18,p19,p20,p21,p22,p23,p24,p25,p26,p27,p28,p29,p30,p31,p32,p33,p34,p35,p36,p37,p38,p39,p40,p41,p42,p43,p44,p45,p46,p47,p48,p49,p50,p51,p52 member
+    class p0,p1,p2,p3,p4,p5,p6,p7,p8,p9,p10,p11,p12,p13,p14,p15,p16,p17,p18,p19,p20,p21,p22,p23,p24,p25,p26,p27,p28,p29,p30,p31,p32,p33,p34,p35,p36,p37,p38,p39,p40,p41,p42,p43,p44,p45,p46,p47,p48,p49,p50,p51,p52,p53,p54,p55,p56,p57,p58,p59,p60 member
 ```
 <!-- family-tree:end -->
 
