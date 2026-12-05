@@ -405,6 +405,21 @@ kbd{
   place-items:center;
   font:15px Georgia,serif
 }
+.person .avatar.has-photo,.profile-avatar.has-photo{
+  position:relative;
+  overflow:hidden;
+  border-radius:0;
+  background:transparent
+}
+.person .avatar.has-photo img,.profile-avatar.has-photo img{
+  position:absolute;
+  inset:0;
+  display:block;
+  width:100%;
+  height:100%;
+  border-radius:0;
+  object-fit:cover
+}
 .person.tone-1 .avatar{
   background:#f6eade;
   color:#b88a64
@@ -1059,6 +1074,9 @@ html[data-theme="dark"] .person:hover,html[data-theme="dark"] .person.search-mat
 .drawer { width: 450px; }
 .drawer h2 { font-size: 30px; }
 .drawer .profile-avatar { margin-top: 25px; }
+.photo-edit-preview { display: block; width: 120px; height: 120px; margin: 15px 0; object-fit: cover; }
+.drawer .photo-remove { display: flex; align-items: center; gap: 8px; }
+.drawer .photo-remove input { width: auto; margin: 0; }
 .profile-nickname { font: italic 18px Georgia,serif; color: var(--muted); margin: 8px 0 17px; }
 .profile-badges { display: flex; gap: 15px; align-items: center; margin: 16px 0 25px; }
 .profile-facts { display: grid; gap: 18px; }

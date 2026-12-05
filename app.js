@@ -5,6 +5,7 @@
   const clone = value => JSON.parse(JSON.stringify(value));
   const escape = value => String(value ?? '').replace(/[&<>"']/g, char => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[char]));
   let people = clone(window.INITIAL_FAMILY), mode = 'tree', query = '', database = false;
+  let photoIds = new Set();
   let scale = 1, offset = {x:0,y:0}, bounds = {width:1000,height:800}, selectedId = null;
   let saveQueue = Promise.resolve(), revision = null;
   let branch = null, positions = new Map();
@@ -25,6 +26,8 @@
     return people.find(person=>person.id===p.id||person.id===spouse.id);
   }
   const initials = name => name.split(/\s+/).slice(0,2).map(part => part[0]).join('');
+  const photoUrl = id => `/api/photos/${encodeURIComponent(id)}`;
+  const avatarContent = (id,name) => photoIds.has(id) ? `<img src="${escape(photoUrl(id))}" alt="">` : escape(initials(name));
   function generation(person) {
     if(generationIndex.has(person.id))return generationIndex.get(person.id);
     const host=graphHost(person);if(host.id!==person.id){const depth=generation(host);generationIndex.set(person.id,depth);return depth;}
@@ -92,6 +95,16 @@
     saveQueue = task.then(() => undefined);
     return task;
   }
+  async function savePhoto(id,file) {
+    const response=await fetch(photoUrl(id),{method:'PUT',headers:{'Content-Type':file.type},body:file});
+    if(!response.ok)throw new Error((await response.json()).error || 'Photo upload failed.');
+    photoIds.add(id);
+  }
+  async function removePhoto(id) {
+    const response=await fetch(photoUrl(id),{method:'DELETE'});
+    if(!response.ok)throw new Error((await response.json()).error || 'Photo could not be removed.');
+    photoIds.delete(id);
+  }
   function rebuildIndex() {
     personIndex=new Map(people.map(p=>[p.id,p]));childIndex=new Map();generationIndex=new Map();descendantIndex=new Map();
     people.forEach(p=>{if(p.parentId){if(!childIndex.has(p.parentId))childIndex.set(p.parentId,[]);childIndex.get(p.parentId).push(p);}});
@@ -142,7 +155,7 @@
       const p=personById(id),kids=childrenOf(id),isCollapsed=collapsed.has(id);
       return `<article class="person gender-${p.gender} ${p.deceased===true?'is-deceased':''} ${query?(matchesSearch(p)||(spouseOf(p)&&matchesSearch(spouseOf(p)))?'search-match':'dim'):''}" style="left:${pos.x}px;top:${pos.y}px">
         <button class="person-open" data-person="${escape(id)}" aria-label="View ${escape(p.name)}">
-          <span class="avatar">${escape(initials(p.name))}</span><span class="node-identity"><strong>${escape(p.name)}</strong>${p.nickname?`<span class="nickname">“${escape(p.nickname)}”</span>`:''}</span>
+          <span class="avatar ${photoIds.has(id)?'has-photo':''}">${avatarContent(id,p.name)}</span><span class="node-identity"><strong>${escape(p.name)}</strong>${p.nickname?`<span class="nickname">“${escape(p.nickname)}”</span>`:''}</span>
           <span class="node-meta">${genderBadge(p)}${p.deceased===true?'<span class="memory-badge">In memory</span>':''}</span>
           <span class="node-detail">${escape(p.marriedName?'Now '+p.marriedName:p.degree || (p.spouseName?'Spouse: '+p.spouseName:'Generation '+generation(p)))}</span>
         </button>
@@ -189,7 +202,7 @@
     const partnerKids=spouse?childrenOf(spouse.id).filter(child=>!kids.some(own=>own.id===child.id)):[];
     const personLink=person=>`<button data-person="${escape(person.id)}">${escape(person.name)}</button>`;
     const detail=(label,value)=>value?`<div><dt>${label}</dt><dd>${escape(value)}</dd></div>`:'';
-    openDrawer(`<div class="eyebrow">ONE PERSON. SO MANY CONNECTIONS.</div><div class="profile-avatar gender-${p.gender}">${escape(initials(p.name))}</div><h2>${escape(p.name)}</h2>${p.nickname?`<p class="profile-nickname">Known as “${escape(p.nickname)}”</p>`:''}<div class="profile-badges">${genderBadge(p)}<span class="life-status ${p.deceased===true?'deceased':''}">${p.deceased===true?'In memory':p.deceased===false?'Living':'Life status not recorded'}</span></div>
+    openDrawer(`<div class="eyebrow">ONE PERSON. SO MANY CONNECTIONS.</div><div class="profile-avatar gender-${p.gender} ${photoIds.has(id)?'has-photo':''}">${avatarContent(id,p.name)}</div><h2>${escape(p.name)}</h2>${p.nickname?`<p class="profile-nickname">Known as “${escape(p.nickname)}”</p>`:''}<div class="profile-badges">${genderBadge(p)}<span class="life-status ${p.deceased===true?'deceased':''}">${p.deceased===true?'In memory':p.deceased===false?'Living':'Life status not recorded'}</span></div>
       <dl class="profile-facts">${detail('Date of Birth (DOB)',p.dob)}${detail('Date of Death (DOD)',p.dod)}${detail('Degree / education',p.degree)}${detail('Married / changed name',p.marriedName)}${spouse?`<div><dt>Spouse / partner</dt><dd><button class="linked-person" data-person="${escape(spouse.id)}">${escape(spouse.name)} ↗</button></dd></div>`:detail('Spouse / partner (name only)',p.spouseName)}${detail('In-law family',p.inLawFamily)}${detail('Place',p.place)}</dl>
       <div class="profile-relations">Parent: ${parent?personLink(parent):'Not recorded'}<br>Children: ${kids.length?kids.map(personLink).join(', '):'None recorded'}${partnerKids.length?`<br>Children connected through ${escape(spouse.name)}: ${partnerKids.map(personLink).join(', ')}`:''}</div>
       <div class="relative-actions"><span>Grow this branch</span><button class="secondary" id="add-child">＋ Add child</button><button class="secondary" id="add-parent">↑ Add parent</button><button class="secondary" id="add-spouse">${spouse?'Edit spouse':'♡ Add spouse'}</button></div>
@@ -240,31 +253,47 @@
     const descendants=new Set();
     function collect(current){for(const child of childrenOf(current)){descendants.add(child.id);collect(child.id);}}
     if(id)collect(id);else if(context.kind==='parent'&&target)collect(target.id);
+    const spouseCandidates=people.filter(other=>other.id===p.spouseId||canLinkSpouse({...p,spouseId:null},other));
     const relationTitle=id?'Edit their story':context.kind==='spouse'?`Spouse / partner of ${target.name}`:context.kind==='child'?`A child of ${target.name}`:context.kind==='parent'?`A parent of ${target.name}`:'A new family branch';
     const input=(key,label,placeholder='',limit=160)=>`<label>${label}<input name="${key}" maxlength="${limit}" value="${escape(p[key] || '')}" placeholder="${placeholder}"></label>`;
     openDrawer(`<div class="eyebrow">A FEW DETAILS, A LASTING CONNECTION</div><h2>${id?'Edit details':'Add a family member'}</h2><p class="subtitle">${escape(relationTitle)}. Only a name is required.</p><form id="person-form"><label>Name <span class="required-label">required</span><input name="name" maxlength="160" required value="${escape(p.name)}" autocomplete="name" placeholder="Name as known in the family"></label>
       ${input('nickname','Nickname','What family calls them')}
+      ${id&&photoIds.has(id)?`<img class="photo-edit-preview" src="${escape(photoUrl(id))}" alt="Current photo of ${escape(p.name)}">`:''}
+      <label>Photo<input type="file" name="photo" accept="image/jpeg,image/png,image/webp" ${database?'':'disabled'}></label>
+      ${id&&photoIds.has(id)?'<label class="photo-remove"><input type="checkbox" name="removePhoto"> Remove current photo</label>':''}
+      <p class="form-hint">${database?'JPEG, PNG, or WebP; maximum 10 MB. Photos are stored locally in data/photos and are not included in the JSON backup. Copy that folder separately to back them up.':'Start the local server to upload and view photo files.'}</p>
       <div class="form-row"><label>Gender<select name="gender">${Object.entries(genderLabels).map(([key,label])=>`<option value="${key}" ${p.gender===key?'selected':''}>${label}</option>`).join('')}</select></label><label>Deceased?<select name="deceased"><option value="" ${p.deceased==null?'selected':''}>Not recorded</option><option value="false" ${p.deceased===false?'selected':''}>No · living</option><option value="true" ${p.deceased===true?'selected':''}>Yes · deceased</option></select></label></div>
       <div class="form-row"><label>Date of Birth (DOB)<input type="date" name="dob" value="${escape(p.dob || '')}"></label><label>Date of Death (DOD)<input type="date" name="dod" value="${escape(p.dod || '')}"></label></div>
       ${input('degree','Degree / education','e.g. B.Com, BE, MBBS',200)}
-      <details class="extra-fields" ${p.marriedName||p.spouseId||p.spouseName||p.inLawFamily?'open':''}><summary>Marriage & changed name <span>optional</span></summary>${input('marriedName','Married / changed name','Full name after marriage')}${p.spouseId?`<p class="form-hint">Linked spouse: ${escape(spouseName(p))}. Edit their details from their own profile.</p>`:context.kind==='spouse'?'':input('spouseName','Spouse / partner name')}${input('inLawFamily','In-law family name','Family name or household',200)}</details>
+      <details class="extra-fields" ${p.marriedName||p.spouseId||p.spouseName||p.inLawFamily?'open':''}><summary>Marriage & changed name <span>optional</span></summary>${input('marriedName','Married / changed name','Full name after marriage')}${context.kind==='spouse'&&!id?`<p class="form-hint">This profile will be linked to ${escape(target.name)}.</p>`:`<label>Existing spouse / partner<select name="spouseId"><option value="">Not linked to a family member</option>${spouseCandidates.map(other=>`<option value="${escape(other.id)}" ${p.spouseId===other.id?'selected':''}>${escape(other.name)}${other.nickname?' ('+escape(other.nickname)+')':''}</option>`).join('')}</select></label>${input('spouseName','Spouse / partner name (not in tree)')}`}${input('inLawFamily','In-law family name','Family name or household',200)}</details>
       <details class="extra-fields" ${id?'open':''}><summary>Family connection & notes <span>optional</span></summary><label>Parent<select name="parentId"><option value="">Not recorded / separate branch</option>${people.filter(other=>other.id!==id&&!descendants.has(other.id)&&!(context.kind==='parent'&&other.id===target?.id)).map(other=>`<option value="${escape(other.id)}" ${p.parentId===other.id?'selected':''}>${escape(other.name)}</option>`).join('')}</select></label>${context.kind==='parent'?'<p class="form-hint">This adds a generation above the selected person. Their previous parent becomes the new person’s parent unless you change it.</p>':''}${input('place','Place','Hometown or home',200)}<label>Notes & memories<textarea name="notes" maxlength="10000">${escape(p.notes || '')}</textarea></label></details>
       <div class="actions"><button class="primary" type="submit">${id?'Save changes':'Add to tree'}</button><button class="secondary" type="button" id="cancel-edit">Cancel</button></div></form>${id?'<button class="danger" id="delete-person">Remove this person</button>':''}`);
     $('#cancel-edit').onclick=()=>id?profile(id):closeDrawer();
     $('#person-form').onsubmit=async event=>{
       event.preventDefault();const fields=new FormData(event.currentTarget),name=fields.get('name').trim();
       if(!name){toast('Please enter a name.');return;}
+      const photoFile=fields.get('photo');
+      if(photoFile?.size&&(!database||photoFile.size>10*1024*1024||!['image/jpeg','image/png','image/webp'].includes(photoFile.type))){toast('Choose a JPEG, PNG, or WebP photo 10 MB or smaller using the local server.');return;}
       const person={...(id?p:{}),id:id||(globalThis.crypto?.randomUUID?.() || 'person-'+Date.now()+'-'+Math.random().toString(36).slice(2)),name,parentId:fields.get('parentId')||null,gender:fields.get('gender'),deceased:fields.get('deceased')===''?null:fields.get('deceased')==='true'};
       person.dob=fields.get('dob')||null;
       person.dod=fields.get('dod')||null;
       for(const key of ['nickname','degree','marriedName','spouseName','inLawFamily','place','notes'])person[key]=fields.has(key)?fields.get(key).trim():p[key] || '';
+      const previousSpouseId=id?p.spouseId:null;
+      person.spouseId=context.kind==='spouse'&&!id?target.id:fields.get('spouseId')||null;
       let next=id?people.map(other=>other.id===id?person:other):[...people,person];
-      if(!id&&context.kind==='spouse'){person.spouseId=target.id;next=next.map(other=>other.id===target.id?{...other,spouseId:person.id}:other);}
+      if(previousSpouseId&&previousSpouseId!==person.spouseId)next=next.map(other=>other.id===previousSpouseId?{...other,spouseId:null}:other);
+      if(person.spouseId)next=next.map(other=>other.id===person.spouseId?{...other,spouseId:person.id}:other);
       if(!id&&context.kind==='parent')next=next.map(other=>other.id===target.id?{...other,parentId:person.id}:other);
       try{people=validate(next);}catch(error){toast(error.message);return;}
-      query='';$('#search').value='';render();setView('tree');centerPerson(person.id);profile(person.id);await persist();
+      query='';$('#search').value='';render();setView('tree');centerPerson(person.id);profile(person.id);if(!await persist())return;
+      try{
+        if(photoFile?.size){await savePhoto(person.id,photoFile);toast('Photo saved locally');}
+        else if(fields.get('removePhoto')){await removePhoto(person.id);toast('Photo removed');}
+        else return;
+        render();profile(person.id);
+      }catch(error){toast(error.message);}
     };
-    if(id)$('#delete-person').onclick=async()=>{if(!confirm(`Remove ${p.name}? Their children and spouse profiles will stay in the archive.`))return;people=people.filter(other=>other.id!==id).map(other=>({...other,parentId:other.parentId===id?null:other.parentId,spouseId:other.spouseId===id?null:other.spouseId}));selectedId=null;closeDrawer();render();explore();await persist();};
+    if(id)$('#delete-person').onclick=async()=>{if(!confirm(`Remove ${p.name}? Their children and spouse profiles will stay in the archive.`))return;const hadPhoto=photoIds.has(id);people=people.filter(other=>other.id!==id).map(other=>({...other,parentId:other.parentId===id?null:other.parentId,spouseId:other.spouseId===id?null:other.spouseId}));selectedId=null;closeDrawer();render();explore();if(await persist()&&hadPhoto){try{await removePhoto(id);}catch(error){toast(error.message);}}};
     $('#person-form input').focus();
   }
   document.addEventListener('click',event=>{const person=event.target.closest('[data-person]');if(person)profile(person.dataset.person);const toggle=event.target.closest('[data-toggle]');if(toggle){const id=toggle.dataset.toggle;collapsed.has(id)?collapsed.delete(id):collapsed.add(id);render();explore();}const focus=event.target.closest('[data-focus]');if(focus){branch=focus.dataset.focus;collapsed.delete(branch);query='';$('#search').value='';render();explore();}const add=event.target.closest('[data-add-child]');if(add)edit(null,{kind:'child',targetId:graphHost(personById(add.dataset.addChild)).id});const spouse=event.target.closest('[data-add-spouse]');if(spouse)addSpouse(spouse.dataset.addSpouse);const view=event.target.closest('[data-view]');if(view)setView(view.dataset.view);});
@@ -298,7 +327,7 @@
     // Browser storage is also the offline fallback when opening index.html directly.
     try {const saved=localStorage.getItem(STORAGE);if(saved)people=validate(JSON.parse(saved));}catch{toast('Browser data could not be read. Original tree loaded.');}
     if(location.protocol==='http:'||location.protocol==='https:'){
-      try {const response=await fetch('/api/people');if(!response.ok)throw new Error();const data=await response.json();people=validate(data.people);revision=data.revision;database=true;updateStorageLabel('SQLite connected','Saved privately on this computer.');}
+      try {const response=await fetch('/api/people');if(!response.ok)throw new Error();const data=await response.json();people=validate(data.people);photoIds=new Set(Array.isArray(data.photos)?data.photos.filter(id=>typeof id==='string'):[]);revision=data.revision;database=true;updateStorageLabel('SQLite connected','Saved privately on this computer.');}
       catch {updateStorageLabel('Browser storage','Start the local server for SQLite.');}
     }
     people=validate(people);rebuildIndex();people.forEach(p=>{if(p.parentId&&childrenOf(p.id).length)collapsed.add(p.id);});

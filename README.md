@@ -5,7 +5,7 @@
 GitHub renders the complete archive below as a graph. Arrows show the recorded parent-child links; spouse links appear when spouses are added. The diagram includes every person in the selected archive, including separate branches.
 
 <!-- family-tree:start -->
-Archive: **80 people**.
+Archive: **97 people**.
 
 ```mermaid
 flowchart TB
@@ -17,19 +17,19 @@ flowchart TB
     p5["Sudhakar"]
     p6["Kamalakar"]
     p7["ANUJA<br/>“CHAYA”"]
-    p8["Ashok"]
+    p8["ASHOK<br/>In memory"]
     p9["SWETA<br/>“MAYA”"]
     p10["Umesh"]
     p11["Ramesh"]
     p12["Sanjeev"]
     p13["Anil<br/>Dattak from Bhimrao"]
-    p14["Amogh"]
-    p15["Anagha"]
+    p14["AMOGH"]
+    p15["ANAGHA"]
     p16["ANITA KULKARNI<br/>“SHELU SHRINIVAS KULKARNI”"]
     p17["SHANTABAI KULKARNI<br/>“GUBBI”"]
     p18["ANANT GAJENDRAGADKAR<br/>“GAJENDRAGADKAR”<br/>In memory"]
     p19["RENUKA<br/>“RENU”"]
-    p20["KIMAYA KULKARNI<br/>“KIMU”"]
+    p20["KIMAYA<br/>“KIMU”"]
     p21["MILIND R JOSHI<br/>“ACHARYA”"]
     p22["KRISHNAVENI"]
     p23["SUDHARMA"]
@@ -70,10 +70,10 @@ flowchart TB
     p58["Shruthi"]
     p59["BANASHANKARI<br/>Now MANISHA"]
     p60["ANUSUYA<br/>Now SARITA<br/>In memory"]
-    p61["Manjiri Deshpande<br/>“Tai”<br/>Now Manjiri Kulkarni"]
-    p62["Samarth Kulkarni<br/>“Samu”"]
-    p63["Mohini Deshpande<br/>“Sonu”"]
-    p64["Chaitanya Deshpande<br/>“Hari”"]
+    p61["MANJIRI<br/>“Tai”"]
+    p62["SAMARTH<br/>“Samu”"]
+    p63["MOHINI<br/>“Sonu”"]
+    p64["CHAITANYA<br/>“Hari”"]
     p65["Manasi Kulkarni"]
     p66["Vijayendra Joshi<br/>“Appu”"]
     p67["Sudhidra Joshi<br/>“Pappu”"]
@@ -89,10 +89,28 @@ flowchart TB
     p77["Manohar<br/>In memory"]
     p78["BHIMAJI<br/>In memory"]
     p79["PUTALABAI<br/>In memory"]
+    p80["BALABAI<br/>Now Dixit<br/>In memory"]
+    p81["BHAURAO<br/>In memory"]
+    p82["BABURAO<br/>In memory"]
+    p83["SHANKAR<br/>In memory"]
+    p84["ARAVIND"]
+    p85["SUMITRA<br/>In memory"]
+    p86["SHAKUNTALA<br/>“SHAKUTAI”<br/>In memory"]
+    p87["KALAVATI<br/>“KALUTAI”<br/>In memory"]
+    p88["AVVAKA"]
+    p89["SHARADA<br/>“PAPA”"]
+    p90["CHHAYA"]
+    p91["PRABHAVATI"]
+    p92["RAMACHANDRA<br/>“DATTA”<br/>In memory"]
+    p93["AKKATAI<br/>In memory"]
+    p94["KRISHNAJI (RAHUL)"]
+    p95["ROHAN"]
+    p96["MRUDULA"]
     p78 --> p0
     p0 ---|Spouses| p34
     p78 --> p1
     p1 ---|Spouses| p53
+    p78 --> p2
     p0 --> p3
     p3 ---|Spouses| p17
     p0 --> p4
@@ -140,11 +158,14 @@ flowchart TB
     p1 --> p40
     p39 --> p42
     p39 --> p43
-    p43_spouse["Digambar Deshpande<br/>Name only"]
+    p43_spouse["DIGAMBHAR<br/>Name only"]
     p43 ---|Spouse| p43_spouse
     p39 --> p44
+    p44_spouse["NARENDRA<br/>Name only"]
+    p44 ---|Spouse| p44_spouse
     p39 --> p45
-    p45 ---|Spouses| p65
+    p45_spouse["MANASI<br/>Name only"]
+    p45 ---|Spouse| p45_spouse
     p10 --> p50
     p10 --> p51
     p11 --> p52
@@ -155,7 +176,7 @@ flowchart TB
     p1 --> p60
     p60 ---|Spouses| p70
     p43 --> p61
-    p61_spouse["Jagganath Kulkarni<br/>Name only"]
+    p61_spouse["JAGGANATH<br/>Name only"]
     p61 ---|Spouse| p61_spouse
     p61 --> p62
     p43 --> p63
@@ -173,12 +194,46 @@ flowchart TB
     p1 --> p76
     p1 --> p77
     p78 ---|Spouses| p79
+    p78 --> p80
+    p80 --> p81
+    p80 --> p82
+    p80 --> p83
+    p83 ---|Spouses| p93
+    p83 --> p84
+    p84_spouse["KANCHAN<br/>Name only"]
+    p84 ---|Spouse| p84_spouse
+    p80 --> p85
+    p80 --> p86
+    p85 --> p87
+    p87_spouse["VAASANT<br/>Name only"]
+    p87 ---|Spouse| p87_spouse
+    p85 --> p88
+    p88_spouse["NARSHIVH<br/>Name only"]
+    p88 ---|Spouse| p88_spouse
+    p85 --> p89
+    p89_spouse["RAGHVENDRA<br/>Name only"]
+    p89 ---|Spouse| p89_spouse
+    p85 --> p90
+    p90_spouse["SHRIKANT<br/>Name only"]
+    p90 ---|Spouse| p90_spouse
+    p85 --> p91
+    p91_spouse["SURESH<br/>Name only"]
+    p91 ---|Spouse| p91_spouse
+    p85 --> p92
+    p92_spouse["JANAKI<br/>Name only"]
+    p92 ---|Spouse| p92_spouse
+    p85 --> p93
+    p92 --> p94
+    p92 --> p95
+    p95_spouse["VAIBHAVI<br/>Name only"]
+    p95 ---|Spouse| p95_spouse
+    p95 --> p96
     classDef member fill:#f0f4e9,stroke:#839773,color:#263f35,rx:8,ry:8
-    class p0,p1,p2,p3,p4,p5,p6,p7,p8,p9,p10,p11,p12,p13,p14,p15,p16,p17,p18,p19,p20,p21,p22,p23,p24,p25,p26,p27,p28,p29,p30,p31,p32,p33,p34,p35,p36,p37,p38,p39,p40,p41,p42,p43,p44,p45,p46,p47,p48,p49,p50,p51,p52,p53,p54,p55,p56,p57,p58,p59,p60,p61,p62,p63,p64,p65,p66,p67,p68,p69,p70,p71,p72,p73,p74,p75,p76,p77,p78,p79 member
+    class p0,p1,p2,p3,p4,p5,p6,p7,p8,p9,p10,p11,p12,p13,p14,p15,p16,p17,p18,p19,p20,p21,p22,p23,p24,p25,p26,p27,p28,p29,p30,p31,p32,p33,p34,p35,p36,p37,p38,p39,p40,p41,p42,p43,p44,p45,p46,p47,p48,p49,p50,p51,p52,p53,p54,p55,p56,p57,p58,p59,p60,p61,p62,p63,p64,p65,p66,p67,p68,p69,p70,p71,p72,p73,p74,p75,p76,p77,p78,p79,p80,p81,p82,p83,p84,p85,p86,p87,p88,p89,p90,p91,p92,p93,p94,p95,p96 member
 ```
 <!-- family-tree:end -->
 
-A local family tree app built with plain HTML, CSS and JavaScript. Includes the people from the October 2022 draw.io tree, light/dark themes, searchable names and nicknames, a collapsible family graph, branch focus, full-screen viewing, profile editing, and JSON backup/restore.
+A local family tree app built with plain HTML, CSS and JavaScript. Includes the people from the October 2022 draw.io tree, light/dark themes, searchable names and nicknames, a collapsible family graph, branch focus, full-screen viewing, profile editing with optional dates and photos, and JSON backup/restore.
 
 ## Run with SQLite
 
@@ -194,7 +249,7 @@ Open **http://localhost:8000**. A database snapshot is included at `database/fam
 python3 server.py --port 8080 --db /path/to/family.sqlite3
 ```
 
-The server listens only on this computer. Use **Export backup** for portable JSON copies; **Restore backup** replaces the current tree after confirmation. Keep regular backups. Changes save automatically; a message confirms success. Simultaneous browser windows are protected against overwriting newer database changes; reload a stale window before editing it again.
+The server listens only on this computer. Use **Export backup** for portable JSON copies; **Restore backup** replaces the current tree after confirmation. Keep regular backups. Changes save automatically; a message confirms success. Simultaneous browser windows are protected against overwriting newer database changes; reload a stale window before editing it again. Add a person's photo from **Edit details**; JPEG, PNG, and WebP files up to 10 MB are stored locally under `data/photos/`, displayed on the profile and tree card, and are not included in JSON backups. Copy `data/photos/` separately when backing up images. This folder is excluded from Git.
 
 ## Open without a server
 
@@ -216,7 +271,7 @@ The original drawing is preserved. It contains 15 names and one unnamed box. Par
 - Use the children count to unfold a branch, **Focus** to view that person's descendants, **Parent branch** to go up, and **↗** for full-screen graph viewing. Escape exits full-screen viewing.
 - The **People** table includes gender, degree, married name, spouse/in-law family, and a Deceased column. Search accepts nicknames, married names, degrees, and spouse/in-law names as well as original names.
 
-Birth and death dates are optional and accept real calendar dates in YYYY-MM-DD format. Any legacy birth values remain preserved in storage and backups. Gender and deceased status default to Not recorded; the app does not guess these for existing people. Existing SQLite databases upgrade automatically without replacing family records, and older JSON backups remain compatible. A local pre-upgrade safety copy is saved at `data/before-profile-upgrade.sqlite3` for this upgrade.
+Birth and death dates are optional, may be left blank, and accept real calendar dates in YYYY-MM-DD format. Any legacy birth values remain preserved in storage and backups. Gender and deceased status default to Not recorded; the app does not guess these for existing people. Existing SQLite databases upgrade automatically without replacing family records, and older JSON backups remain compatible. A local pre-upgrade safety copy is saved at `data/before-profile-upgrade.sqlite3` for this upgrade.
 
 The current relationship model supports one recorded parent per person. Each person can have one linked spouse/partner profile. Use **Add spouse** on a graph card or profile to create a new profile or link an existing person. Both directions of the relationship are saved together. Spouse details appear in the family card and open the spouse’s own editable profile. Use **Unlink spouse** to disconnect partners without deleting either record. Earlier name-only spouse notes remain preserved and can be expanded into full profiles; in-law family names remain text fields. Roots and branches lay out automatically, and deleting a person preserves their children as independent branches. Backups support up to 10,000 records and 100 generations; very large trees are easier to navigate with search and the people view. This is a local archive, not a multi-user hosted genealogy service.
 
@@ -225,7 +280,7 @@ The current relationship model supports one recorded parent per person. Each per
 - `index.html`, `styles.css`, `app.js`: frontend, with no framework or build tools.
 - `assets/family-data.js`: original imported data, used to seed new databases.
 - `server.py`: standard-library HTTP API and SQLite persistence, indexed parent/name columns, transactions, validation, revision checks.
-- `data/`: private database files, excluded from Git and HTTP serving.
+- `data/`: private database and photo files, excluded from Git and HTTP serving.
 
 ## Verify database behavior
 

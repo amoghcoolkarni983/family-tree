@@ -51,7 +51,7 @@ class ArchiveTests(unittest.TestCase):
         data = self.archive.read()
         data['people'][0].update(nickname='Anna', degree='B.Com', gender='male',
             marriedName='Changed Name', spouseName='Partner', inLawFamily='Other family', deceased=True,
-            dob='1980-05-12', dod=None)
+            dob='2002-05-12', dod=None)
         data['people'][1]['deceased'] = False
         data['people'][1]['dod'] = '2024-02-29'
         self.archive.save(data['people'], data['revision'])
@@ -62,6 +62,29 @@ class ArchiveTests(unittest.TestCase):
         self.assertIsNone(saved[2]['deceased'])
         self.assertIsNone(saved[2]['dob'])
         self.assertIsNone(saved[2]['dod'])
+
+    def test_photo_files_round_trip_and_can_be_removed(self):
+        self.archive.save([{'id':'person','name':'Person'}], 1)
+        image = b'\x89PNG\r\n\x1a\nphoto-data'
+        self.archive.save_photo('person', 'image/png', image)
+        self.assertEqual(self.archive.read()['photos'], ['person'])
+        self.assertEqual(self.archive.read_photo('person'), ('image/png', image))
+        with self.assertRaises(ValueError):
+            self.archive.save_photo('missing', 'image/png', image)
+        with self.assertRaises(ValueError):
+            self.archive.save_photo('person', 'image/jpeg', image)
+        self.archive.delete_photo('person')
+        self.assertEqual(self.archive.read()['photos'], [])
+        self.assertIsNone(self.archive.read_photo('person'))
+
+    def test_photo_size_limit_is_10_mb(self):
+        self.archive.save([{'id':'person','name':'Person'}], 1)
+        limit = 10 * 1024 * 1024
+        image = b'\x89PNG\r\n\x1a\n' + b'x' * (limit - 8)
+        self.archive.save_photo('person', 'image/png', image)
+        self.assertEqual(len(self.archive.read_photo('person')[1]), limit)
+        with self.assertRaises(ValueError):
+            self.archive.save_photo('person', 'image/png', image + b'x')
 
     def test_rejects_invalid_birth_or_death_dates(self):
         for fields in ({'dob':'not-a-date'}, {'dod':'2024-02-30'}, {'dob':123}, {'dob':'20240229'}, {'dob':'2024-W09-4'}, {'dob':'1900-02-29'}, {'dod':'0000-01-01'}):

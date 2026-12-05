@@ -1,19 +1,22 @@
 #!/usr/bin/env python3
 """Private local family archive. Python standard library only."""
 import argparse
+import hashlib
 import json
 import sqlite3
 import shutil
 import re
+import tempfile
 from datetime import date
 from functools import partial
 from contextlib import contextmanager
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
-from urllib.parse import urlsplit
+from urllib.parse import unquote, urlsplit
 
 ROOT = Path(__file__).resolve().parent
 MAX_BODY = 8 * 1024 * 1024
+MAX_PHOTO = 10 * 1024 * 1024
 
 
 def validate_people(people):
@@ -94,7 +97,8 @@ def validate_people(people):
 
 class Archive:
     def __init__(self, path):
-        self.path = path
+        self.path = Path(path)
+        self.photos_dir = self.path.parent / 'photos'
         with self.connect() as db:
             db.executescript('''
                 CREATE TABLE IF NOT EXISTS metadata (key TEXT PRIMARY KEY, value INTEGER NOT NULL);
@@ -160,7 +164,61 @@ class Archive:
             for person in people:
                 if person['deceased'] is not None:
                     person['deceased'] = bool(person['deceased'])
-            return dict(revision=revision, people=people)
+            photos = [person['id'] for person in people if self.photo_path(person['id']).is_file()]
+            return dict(revision=revision, people=people, photos=photos)
+
+    def photo_path(self, person_id):
+        filename = hashlib.sha256(person_id.encode('utf-8')).hexdigest() + '.image'
+        return self.photos_dir / filename
+
+    @staticmethod
+    def image_type(data):
+        if data.startswith(b'\xff\xd8\xff'):
+            return 'image/jpeg'
+        if data.startswith(b'\x89PNG\r\n\x1a\n'):
+            return 'image/png'
+        if len(data) >= 12 and data[:4] == b'RIFF' and data[8:12] == b'WEBP':
+            return 'image/webp'
+        return None
+
+    def save_photo(self, person_id, content_type, data):
+        if not data or len(data) > MAX_PHOTO:
+            raise ValueError('Photo must be between 1 byte and 10 MB.')
+        if self.image_type(data) != content_type:
+            raise ValueError('Choose a valid JPEG, PNG, or WebP image.')
+        with self.connect() as db:
+            if not db.execute('SELECT 1 FROM people WHERE id=?', (person_id,)).fetchone():
+                raise ValueError('Person does not exist.')
+        self.photos_dir.mkdir(parents=True, exist_ok=True)
+        target = self.photo_path(person_id)
+        temporary = None
+        try:
+            with tempfile.NamedTemporaryFile(dir=self.photos_dir, prefix='.upload-', delete=False) as file:
+                temporary = Path(file.name)
+                file.write(data)
+            temporary.replace(target)
+        finally:
+            if temporary and temporary.exists():
+                temporary.unlink()
+
+    def read_photo(self, person_id):
+        with self.connect() as db:
+            if not db.execute('SELECT 1 FROM people WHERE id=?', (person_id,)).fetchone():
+                return None
+        try:
+            data = self.photo_path(person_id).read_bytes()
+        except FileNotFoundError:
+            return None
+        content_type = self.image_type(data)
+        if not content_type:
+            raise ValueError('Stored photo is not a supported image.')
+        return content_type, data
+
+    def delete_photo(self, person_id):
+        try:
+            self.photo_path(person_id).unlink()
+        except FileNotFoundError:
+            pass
 
     def save(self, people, revision):
         clean = validate_people(people)
@@ -204,6 +262,25 @@ class Handler(SimpleHTTPRequestHandler):
         path = urlsplit(self.path).path
         if path == '/api/people':
             return self.reply(200, self.server.archive.read())
+        if path.startswith('/api/photos/'):
+            raw_id = path[len('/api/photos/'):]
+            if not raw_id or '/' in raw_id:
+                return self.reply(404, {'error': 'Not found'})
+            try:
+                photo = self.server.archive.read_photo(unquote(raw_id))
+                if photo is None:
+                    return self.reply(404, {'error': 'Photo not found'})
+                content_type, data = photo
+                self.send_response(200)
+                self.send_header('Content-Type', content_type)
+                self.send_header('Content-Length', str(len(data)))
+                self.send_header('Cache-Control', 'no-store')
+                self.send_header('X-Content-Type-Options', 'nosniff')
+                self.end_headers()
+                self.wfile.write(data)
+                return
+            except (OSError, ValueError, sqlite3.Error):
+                return self.reply(500, {'error': 'Photo could not be read'})
         if path not in self.allowed:
             return self.reply(404, {'error': 'Not found'})
         self.path = '/' + self.allowed[path]
@@ -221,7 +298,30 @@ class Handler(SimpleHTTPRequestHandler):
         origin = self.headers.get('Origin')
         if not self.local_request() or (origin and origin != f'http://{self.headers.get("Host")}'):
             return self.reply(403, {'error': 'Local requests only'})
-        if urlsplit(self.path).path != '/api/people':
+        path = urlsplit(self.path).path
+        if path.startswith('/api/photos/'):
+            raw_id = path[len('/api/photos/'):]
+            if not raw_id or '/' in raw_id:
+                return self.reply(404, {'error': 'Not found'})
+            try:
+                size = int(self.headers.get('Content-Length', '0'))
+                if size <= 0 or size > MAX_PHOTO:
+                    return self.reply(413, {'error': 'Photo must be 10 MB or smaller'})
+                content_type = self.headers.get('Content-Type', '').split(';')[0]
+                if content_type not in ('image/jpeg', 'image/png', 'image/webp'):
+                    return self.reply(415, {'error': 'Expected a JPEG, PNG, or WebP image'})
+                data = self.rfile.read(size)
+                if len(data) != size:
+                    return self.reply(400, {'error': 'Incomplete photo upload'})
+                self.server.archive.save_photo(unquote(raw_id), content_type, data)
+                return self.reply(200, {'saved': True})
+            except ValueError as error:
+                return self.reply(400, {'error': str(error)})
+            except OSError:
+                return self.reply(500, {'error': 'Photo could not be saved'})
+            except sqlite3.Error:
+                return self.reply(500, {'error': 'Database photo lookup failed'})
+        if path != '/api/people':
             return self.reply(404, {'error': 'Not found'})
         try:
             size = int(self.headers.get('Content-Length', '0'))
@@ -240,6 +340,22 @@ class Handler(SimpleHTTPRequestHandler):
             return self.reply(400, {'error': str(error)})
         except sqlite3.Error:
             return self.reply(500, {'error': 'Database save failed'})
+
+    def do_DELETE(self):
+        origin = self.headers.get('Origin')
+        if not self.local_request() or (origin and origin != f'http://{self.headers.get("Host")}'):
+            return self.reply(403, {'error': 'Local requests only'})
+        path = urlsplit(self.path).path
+        if not path.startswith('/api/photos/'):
+            return self.reply(404, {'error': 'Not found'})
+        raw_id = path[len('/api/photos/'):]
+        if not raw_id or '/' in raw_id:
+            return self.reply(404, {'error': 'Not found'})
+        try:
+            self.server.archive.delete_photo(unquote(raw_id))
+            return self.reply(200, {'deleted': True})
+        except OSError:
+            return self.reply(500, {'error': 'Photo could not be deleted'})
 
 
 def main():
