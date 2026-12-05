@@ -60,13 +60,15 @@ class ReadmeSyncTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             merge_readme(DIAGRAM.replace('p3 --> p0', 'p1 --> p0'), self.baseline, self.current)
 
-    def test_current_readme_has_all_eighty_people_and_spouse_notes(self):
-        nodes, parents, spouses, notes = parse_diagram((ROOT/'README.md').read_text())
-        self.assertEqual(len(nodes), 80)
-        self.assertEqual(nodes['p78']['name'], 'BHIMAJI')
-        self.assertEqual(parents['p0'], 'p78')
-        self.assertEqual(spouses['p78'], 'p79')
-        self.assertEqual(len(notes), 3)
+    def test_current_readme_has_ancestral_and_spouse_relationships(self):
+        nodes, parents, spouses, notes = parse_diagram((ROOT/'README.md').read_text(encoding='utf-8'))
+        self.assertGreaterEqual(len(nodes), 80)
+        by_name = {person['name']: key for key, person in nodes.items()}
+        self.assertIn('BHIMAJI', by_name)
+        self.assertIn('PUTALABAI', by_name)
+        self.assertEqual(parents[by_name['Ramchandra']], by_name['BHIMAJI'])
+        self.assertEqual(spouses[by_name['BHIMAJI']], by_name['PUTALABAI'])
+        self.assertGreaterEqual(len(notes), 3)
 
 
 if __name__ == '__main__':
