@@ -5,13 +5,13 @@
 GitHub renders the complete archive below as a graph. Arrows show the recorded parent-child links; spouse links appear when spouses are added. The diagram includes every person in the selected archive, including separate branches.
 
 <!-- family-tree:start -->
-Archive: **61 people**.
+Archive: **80 people**.
 
 ```mermaid
 flowchart TB
     p0["Ramchandra"]
     p1["KRISHNAJI<br/>“GOPALRAO”"]
-    p2["Murlidhar"]
+    p2["MURLIDHAR"]
     p3["Bhimrao"]
     p4["Prabhakar"]
     p5["Sudhakar"]
@@ -44,13 +44,13 @@ flowchart TB
     p32["AKSHATA"]
     p33["SHANKAR KURULKAR"]
     p34["SONUBAI"]
-    p35["BALAVANTRAO"]
+    p35["BALAVANTRAO<br/>“Balu”"]
     p36["SUNITA"]
     p37["SAMPADA<br/>“Sony”"]
     p38["BHAKTI<br/>“Mony”"]
-    p39["VASANTRAO KULKARNI<br/>In memory"]
+    p39["VASANTRAO<br/>In memory"]
     p40["KESHEV<br/>“KALLAPA”<br/>In memory"]
-    p41["INDU"]
+    p41["VIJAYA<br/>“INDU”"]
     p42["MOHAN"]
     p43["MEGHA"]
     p44["KALPANA"]
@@ -68,9 +68,30 @@ flowchart TB
     p56["Sheelabai<br/>In memory"]
     p57["Geeta"]
     p58["Shruthi"]
-    p59["BANASHANKAR<br/>Now MANISHA"]
-    p60["ANUSUYA<br/>Now SARITA"]
+    p59["BANASHANKARI<br/>Now MANISHA"]
+    p60["ANUSUYA<br/>Now SARITA<br/>In memory"]
+    p61["Manjiri Deshpande<br/>“Tai”<br/>Now Manjiri Kulkarni"]
+    p62["Samarth Kulkarni<br/>“Samu”"]
+    p63["Mohini Deshpande<br/>“Sonu”"]
+    p64["Chaitanya Deshpande<br/>“Hari”"]
+    p65["Manasi Kulkarni"]
+    p66["Vijayendra Joshi<br/>“Appu”"]
+    p67["Sudhidra Joshi<br/>“Pappu”"]
+    p68["SAPANA"]
+    p69["SANDESH"]
+    p70["SUBHASH<br/>In memory"]
+    p71["MAHESH"]
+    p72["GAYATRI<br/>“Bali/ Premala”"]
+    p73["BHARGAVI"]
+    p74["BALASAHEB<br/>In memory"]
+    p75["KUSUM<br/>In memory"]
+    p76["KANTA<br/>In memory"]
+    p77["Manohar<br/>In memory"]
+    p78["BHIMAJI<br/>In memory"]
+    p79["PUTALABAI<br/>In memory"]
+    p78 --> p0
     p0 ---|Spouses| p34
+    p78 --> p1
     p1 ---|Spouses| p53
     p0 --> p3
     p3 ---|Spouses| p17
@@ -119,17 +140,41 @@ flowchart TB
     p1 --> p40
     p39 --> p42
     p39 --> p43
+    p43_spouse["Digambar Deshpande<br/>Name only"]
+    p43 ---|Spouse| p43_spouse
     p39 --> p44
     p39 --> p45
+    p45 ---|Spouses| p65
     p10 --> p50
     p10 --> p51
     p11 --> p52
     p11 --> p55
     p5 --> p58
     p1 --> p59
+    p59 ---|Spouses| p74
     p1 --> p60
+    p60 ---|Spouses| p70
+    p43 --> p61
+    p61_spouse["Jagganath Kulkarni<br/>Name only"]
+    p61 ---|Spouse| p61_spouse
+    p61 --> p62
+    p43 --> p63
+    p43 --> p64
+    p44 --> p66
+    p44 --> p67
+    p60 --> p68
+    p60 --> p69
+    p59 --> p71
+    p59 --> p72
+    p72_spouse["SHRIKANT<br/>Name only"]
+    p72 ---|Spouse| p72_spouse
+    p72 --> p73
+    p1 --> p75
+    p1 --> p76
+    p1 --> p77
+    p78 ---|Spouses| p79
     classDef member fill:#f0f4e9,stroke:#839773,color:#263f35,rx:8,ry:8
-    class p0,p1,p2,p3,p4,p5,p6,p7,p8,p9,p10,p11,p12,p13,p14,p15,p16,p17,p18,p19,p20,p21,p22,p23,p24,p25,p26,p27,p28,p29,p30,p31,p32,p33,p34,p35,p36,p37,p38,p39,p40,p41,p42,p43,p44,p45,p46,p47,p48,p49,p50,p51,p52,p53,p54,p55,p56,p57,p58,p59,p60 member
+    class p0,p1,p2,p3,p4,p5,p6,p7,p8,p9,p10,p11,p12,p13,p14,p15,p16,p17,p18,p19,p20,p21,p22,p23,p24,p25,p26,p27,p28,p29,p30,p31,p32,p33,p34,p35,p36,p37,p38,p39,p40,p41,p42,p43,p44,p45,p46,p47,p48,p49,p50,p51,p52,p53,p54,p55,p56,p57,p58,p59,p60,p61,p62,p63,p64,p65,p66,p67,p68,p69,p70,p71,p72,p73,p74,p75,p76,p77,p78,p79 member
 ```
 <!-- family-tree:end -->
 

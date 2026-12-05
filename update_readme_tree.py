@@ -54,14 +54,15 @@ def load_people(args):
             people = [dict(row) for row in db.execute('SELECT * FROM people ORDER BY position')]
         for person in people:
             for source, target in [('parent_id','parentId'), ('spouse_id','spouseId'),
-                                   ('spouse_name','spouseName'), ('married_name','marriedName')]:
+                                   ('spouse_name','spouseName'), ('married_name','marriedName'),
+                                   ('dob','dob'), ('dod','dod')]:
                 person[target] = person.get(source) if source in columns else None
             person['deceased'] = bool(person['deceased']) if person.get('deceased') is not None else None
         return people
     if args.json:
-        data = json.loads(args.json.read_text())
+        data = json.loads(args.json.read_text(encoding='utf-8'))
         return data if isinstance(data, list) else data['people']
-    source = (ROOT / 'assets' / 'family-data.js').read_text()
+    source = (ROOT / 'assets' / 'family-data.js').read_text(encoding='utf-8')
     return json.loads(source.split('=', 1)[1].strip().removesuffix(';'))
 
 
@@ -72,7 +73,7 @@ def main():
     sources.add_argument('--json', type=Path, help='Read an exported JSON backup.')
     args = parser.parse_args()
     people = load_people(args)
-    text = (ROOT / 'README.md').read_text()
+    text = (ROOT / 'README.md').read_text(encoding='utf-8')
     section = f'{START}\nArchive: **{len(people)} people**.\n\n{diagram(people)}\n{END}'
     if START in text and END in text:
         before, remainder = text.split(START, 1)
@@ -81,7 +82,7 @@ def main():
     else:
         title, remainder = text.split('\n', 1)
         text = title + '\n\n## Complete family tree\n\n' + section + '\n\n' + remainder.lstrip()
-    (ROOT / 'README.md').write_text(text)
+    (ROOT / 'README.md').write_text(text, encoding='utf-8')
     print(f'README family tree refreshed: {len(people)} people.')
 
 
