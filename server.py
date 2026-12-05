@@ -4,6 +4,7 @@ import argparse
 import json
 import sqlite3
 import shutil
+import re
 from datetime import date
 from functools import partial
 from contextlib import contextmanager
@@ -42,6 +43,8 @@ def validate_people(people):
         for field, value in [('dob', dob), ('dod', dod)]:
             if value is not None:
                 try:
+                    if not re.fullmatch(r'\d{4}-\d{2}-\d{2}', value):
+                        raise ValueError()
                     date.fromisoformat(value)
                 except (TypeError, ValueError):
                     raise ValueError(f'Invalid {field}.')
@@ -178,6 +181,7 @@ class Handler(SimpleHTTPRequestHandler):
     # Never serve database files or repository internals.
     allowed = {'/': 'index.html', '/index.html': 'index.html', '/styles.css': 'styles.css',
                '/app.js': 'app.js', '/assets/family-data.js': 'assets/family-data.js',
+               '/assets/date-utils.js': 'assets/date-utils.js',
                '/Kulkarni-Family-Tree.drawio.html': 'Kulkarni-Family-Tree.drawio.html',
                '/Kulkarni-Family-Tree.drawio': 'Kulkarni-Family-Tree.drawio'}
 

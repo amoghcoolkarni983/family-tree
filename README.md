@@ -216,7 +216,7 @@ The original drawing is preserved. It contains 15 names and one unnamed box. Par
 - Use the children count to unfold a branch, **Focus** to view that person's descendants, **Parent branch** to go up, and **↗** for full-screen graph viewing. Escape exits full-screen viewing.
 - The **People** table includes gender, degree, married name, spouse/in-law family, and a Deceased column. Search accepts nicknames, married names, degrees, and spouse/in-law names as well as original names.
 
-Birth dates are not shown or requested. Any legacy birth values remain preserved in storage and backups. Gender and deceased status default to Not recorded; the app does not guess these for existing people. Existing SQLite databases upgrade automatically without replacing family records, and older JSON backups remain compatible. A local pre-upgrade safety copy is saved at `data/before-profile-upgrade.sqlite3` for this upgrade.
+Birth and death dates are optional and accept real calendar dates in YYYY-MM-DD format. Any legacy birth values remain preserved in storage and backups. Gender and deceased status default to Not recorded; the app does not guess these for existing people. Existing SQLite databases upgrade automatically without replacing family records, and older JSON backups remain compatible. A local pre-upgrade safety copy is saved at `data/before-profile-upgrade.sqlite3` for this upgrade.
 
 The current relationship model supports one recorded parent per person. Each person can have one linked spouse/partner profile. Use **Add spouse** on a graph card or profile to create a new profile or link an existing person. Both directions of the relationship are saved together. Spouse details appear in the family card and open the spouse’s own editable profile. Use **Unlink spouse** to disconnect partners without deleting either record. Earlier name-only spouse notes remain preserved and can be expanded into full profiles; in-law family names remain text fields. Roots and branches lay out automatically, and deleting a person preserves their children as independent branches. Backups support up to 10,000 records and 100 generations; very large trees are easier to navigate with search and the people view. This is a local archive, not a multi-user hosted genealogy service.
 
@@ -242,3 +242,15 @@ python3 update_readme_tree.py --db data/family.sqlite3
 ```
 
 You can also read an exported backup with `--json /path/to/backup.json`, or use `python3 update_readme_tree.py` for the original seed tree. The generator reads the selected source without changing it and preserves the rest of this README. It includes every person, parent-child link and linked spouse. Local app edits alone do not update GitHub; GitHub displays the version that has been pushed.
+
+## Import an expanded README into the local database
+
+When the README diagram was edited directly using the bundled snapshot’s existing `p0`, `p1`, … numbering, preview the import with:
+
+```sh
+python3 sync_readme_database.py
+```
+
+Apply it with `python3 sync_readme_database.py --apply`. This creates a local backup before updating names, nicknames, married names, deceased markers, parents and spouses shown in the diagram. Existing IDs, education, dates, notes and other profile details are preserved. Name-only spouse notes remain notes rather than extra people. Re-running the import does not duplicate records. The import does not push changes to GitHub.
+
+Date validation regression tests run with `node --test test_dates.cjs`.

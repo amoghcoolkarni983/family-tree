@@ -47,8 +47,7 @@
       if(p.gender != null && !Object.hasOwn(genderLabels,p.gender))throw new Error('Invalid gender.');
       if(p.deceased != null && typeof p.deceased !== 'boolean')throw new Error('Invalid deceased status.');
       for(const field of ['dob','dod']){
-        if(p[field] != null && typeof p[field] !== 'string')throw new Error(`Invalid ${field}.`);
-        if(p[field] && !/^\\d{4}-\\d{2}-\\d{2}$/.test(p[field]))throw new Error(`Invalid ${field}.`);
+        if(!window.FamilyDates.isOptionalDate(p[field]))throw new Error(`Invalid ${field}. Use a real date in YYYY-MM-DD format.`);
       }
       const person={id:p.id,name:p.name.trim().slice(0,160),parentId:p.parentId || null,spouseId:p.spouseId || null,gender:p.gender || 'unknown',deceased:p.deceased ?? null,dob:p.dob || null,dod:p.dod || null};
       for(const [key,limit] of Object.entries({birth:100,place:200,notes:10000,nickname:160,degree:200,marriedName:160,spouseName:160,inLawFamily:200}))person[key]=String(p[key] || '').slice(0,limit);

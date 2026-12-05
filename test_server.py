@@ -64,7 +64,7 @@ class ArchiveTests(unittest.TestCase):
         self.assertIsNone(saved[2]['dod'])
 
     def test_rejects_invalid_birth_or_death_dates(self):
-        for fields in ({'dob':'not-a-date'}, {'dod':'2024-02-30'}, {'dob':123}):
+        for fields in ({'dob':'not-a-date'}, {'dod':'2024-02-30'}, {'dob':123}, {'dob':'20240229'}, {'dob':'2024-W09-4'}, {'dob':'1900-02-29'}, {'dod':'0000-01-01'}):
             with self.subTest(fields=fields), self.assertRaises(ValueError):
                 validate_people([{'id':'test','name':'Test',**fields}])
 
