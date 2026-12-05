@@ -12,7 +12,7 @@
   const genderLabels = {unknown:'Not recorded',male:'Male',female:'Female',other:'Other'};
   const genderSymbols = {unknown:'○',male:'♂',female:'♀',other:'◇'};
   const statusLabel = p => p.deceased === true ? 'Yes' : p.deceased === false ? 'No' : 'Not recorded';
-  const matchesSearch = p => [p.name,p.nickname,p.marriedName,p.degree,p.spouseName,p.inLawFamily].some(value => String(value || '').toLowerCase().includes(query));
+  const matchesSearch = p => [p.name,p.nickname,p.marriedName,p.degree,p.spouseName,p.inLawFamily,p.dob,p.dod].some(value => String(value || '').toLowerCase().includes(query));
   let personIndex = new Map(), childIndex = new Map(), generationIndex = new Map(), descendantIndex = new Map();
   const childrenOf = id => childIndex.get(id) || [];
   const personById = id => personIndex.get(id);
@@ -46,7 +46,11 @@
       if(p.spouseId != null && typeof p.spouseId !== 'string')throw new Error('Invalid spouse ID.');
       if(p.gender != null && !Object.hasOwn(genderLabels,p.gender))throw new Error('Invalid gender.');
       if(p.deceased != null && typeof p.deceased !== 'boolean')throw new Error('Invalid deceased status.');
-      const person={id:p.id,name:p.name.trim().slice(0,160),parentId:p.parentId || null,spouseId:p.spouseId || null,gender:p.gender || 'unknown',deceased:p.deceased ?? null};
+      for(const field of ['dob','dod']){
+        if(p[field] != null && typeof p[field] !== 'string')throw new Error(`Invalid ${field}.`);
+        if(p[field] && !/^\\d{4}-\\d{2}-\\d{2}$/.test(p[field]))throw new Error(`Invalid ${field}.`);
+      }
+      const person={id:p.id,name:p.name.trim().slice(0,160),parentId:p.parentId || null,spouseId:p.spouseId || null,gender:p.gender || 'unknown',deceased:p.deceased ?? null,dob:p.dob || null,dod:p.dod || null};
       for(const [key,limit] of Object.entries({birth:100,place:200,notes:10000,nickname:160,degree:200,marriedName:160,spouseName:160,inLawFamily:200}))person[key]=String(p[key] || '').slice(0,limit);
       return person;
     });
@@ -187,7 +191,7 @@
     const personLink=person=>`<button data-person="${escape(person.id)}">${escape(person.name)}</button>`;
     const detail=(label,value)=>value?`<div><dt>${label}</dt><dd>${escape(value)}</dd></div>`:'';
     openDrawer(`<div class="eyebrow">ONE PERSON. SO MANY CONNECTIONS.</div><div class="profile-avatar gender-${p.gender}">${escape(initials(p.name))}</div><h2>${escape(p.name)}</h2>${p.nickname?`<p class="profile-nickname">Known as “${escape(p.nickname)}”</p>`:''}<div class="profile-badges">${genderBadge(p)}<span class="life-status ${p.deceased===true?'deceased':''}">${p.deceased===true?'In memory':p.deceased===false?'Living':'Life status not recorded'}</span></div>
-      <dl class="profile-facts">${detail('Degree / education',p.degree)}${detail('Married / changed name',p.marriedName)}${spouse?`<div><dt>Spouse / partner</dt><dd><button class="linked-person" data-person="${escape(spouse.id)}">${escape(spouse.name)} ↗</button></dd></div>`:detail('Spouse / partner (name only)',p.spouseName)}${detail('In-law family',p.inLawFamily)}${detail('Place',p.place)}</dl>
+      <dl class="profile-facts">${detail('Date of Birth (DOB)',p.dob)}${detail('Date of Death (DOD)',p.dod)}${detail('Degree / education',p.degree)}${detail('Married / changed name',p.marriedName)}${spouse?`<div><dt>Spouse / partner</dt><dd><button class="linked-person" data-person="${escape(spouse.id)}">${escape(spouse.name)} ↗</button></dd></div>`:detail('Spouse / partner (name only)',p.spouseName)}${detail('In-law family',p.inLawFamily)}${detail('Place',p.place)}</dl>
       <div class="profile-relations">Parent: ${parent?personLink(parent):'Not recorded'}<br>Children: ${kids.length?kids.map(personLink).join(', '):'None recorded'}${partnerKids.length?`<br>Children connected through ${escape(spouse.name)}: ${partnerKids.map(personLink).join(', ')}`:''}</div>
       <div class="relative-actions"><span>Grow this branch</span><button class="secondary" id="add-child">＋ Add child</button><button class="secondary" id="add-parent">↑ Add parent</button><button class="secondary" id="add-spouse">${spouse?'Edit spouse':'♡ Add spouse'}</button></div>
       <div class="actions"><button class="primary" id="edit-person">Edit details</button><button class="secondary" id="find-in-tree">Show in tree</button></div>
@@ -242,6 +246,7 @@
     openDrawer(`<div class="eyebrow">A FEW DETAILS, A LASTING CONNECTION</div><h2>${id?'Edit details':'Add a family member'}</h2><p class="subtitle">${escape(relationTitle)}. Only a name is required.</p><form id="person-form"><label>Name <span class="required-label">required</span><input name="name" maxlength="160" required value="${escape(p.name)}" autocomplete="name" placeholder="Name as known in the family"></label>
       ${input('nickname','Nickname','What family calls them')}
       <div class="form-row"><label>Gender<select name="gender">${Object.entries(genderLabels).map(([key,label])=>`<option value="${key}" ${p.gender===key?'selected':''}>${label}</option>`).join('')}</select></label><label>Deceased?<select name="deceased"><option value="" ${p.deceased==null?'selected':''}>Not recorded</option><option value="false" ${p.deceased===false?'selected':''}>No · living</option><option value="true" ${p.deceased===true?'selected':''}>Yes · deceased</option></select></label></div>
+      <div class="form-row"><label>Date of Birth (DOB)<input type="date" name="dob" value="${escape(p.dob || '')}"></label><label>Date of Death (DOD)<input type="date" name="dod" value="${escape(p.dod || '')}"></label></div>
       ${input('degree','Degree / education','e.g. B.Com, BE, MBBS',200)}
       <details class="extra-fields" ${p.marriedName||p.spouseId||p.spouseName||p.inLawFamily?'open':''}><summary>Marriage & changed name <span>optional</span></summary>${input('marriedName','Married / changed name','Full name after marriage')}${p.spouseId?`<p class="form-hint">Linked spouse: ${escape(spouseName(p))}. Edit their details from their own profile.</p>`:context.kind==='spouse'?'':input('spouseName','Spouse / partner name')}${input('inLawFamily','In-law family name','Family name or household',200)}</details>
       <details class="extra-fields" ${id?'open':''}><summary>Family connection & notes <span>optional</span></summary><label>Parent<select name="parentId"><option value="">Not recorded / separate branch</option>${people.filter(other=>other.id!==id&&!descendants.has(other.id)&&!(context.kind==='parent'&&other.id===target?.id)).map(other=>`<option value="${escape(other.id)}" ${p.parentId===other.id?'selected':''}>${escape(other.name)}</option>`).join('')}</select></label>${context.kind==='parent'?'<p class="form-hint">This adds a generation above the selected person. Their previous parent becomes the new person’s parent unless you change it.</p>':''}${input('place','Place','Hometown or home',200)}<label>Notes & memories<textarea name="notes" maxlength="10000">${escape(p.notes || '')}</textarea></label></details>
@@ -251,6 +256,8 @@
       event.preventDefault();const fields=new FormData(event.currentTarget),name=fields.get('name').trim();
       if(!name){toast('Please enter a name.');return;}
       const person={...(id?p:{}),id:id||(globalThis.crypto?.randomUUID?.() || 'person-'+Date.now()+'-'+Math.random().toString(36).slice(2)),name,parentId:fields.get('parentId')||null,gender:fields.get('gender'),deceased:fields.get('deceased')===''?null:fields.get('deceased')==='true'};
+      person.dob=fields.get('dob')||null;
+      person.dod=fields.get('dod')||null;
       for(const key of ['nickname','degree','marriedName','spouseName','inLawFamily','place','notes'])person[key]=fields.has(key)?fields.get(key).trim():p[key] || '';
       let next=id?people.map(other=>other.id===id?person:other):[...people,person];
       if(!id&&context.kind==='spouse'){person.spouseId=target.id;next=next.map(other=>other.id===target.id?{...other,spouseId:person.id}:other);}

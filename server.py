@@ -4,6 +4,7 @@ import argparse
 import json
 import sqlite3
 import shutil
+from datetime import date
 from functools import partial
 from contextlib import contextmanager
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
@@ -31,6 +32,19 @@ def validate_people(people):
         spouse = person.get('spouseId')
         if spouse is not None and not isinstance(spouse, str):
             raise ValueError('Invalid spouse ID.')
+        def nullable_date(field):
+            value = person.get(field)
+            if value is not None and not isinstance(value, str):
+                raise ValueError(f'Invalid {field}.')
+            return value or None
+        dob = nullable_date('dob')
+        dod = nullable_date('dod')
+        for field, value in [('dob', dob), ('dod', dod)]:
+            if value is not None:
+                try:
+                    date.fromisoformat(value)
+                except (TypeError, ValueError):
+                    raise ValueError(f'Invalid {field}.')
         row = dict(id=key, name=name.strip(), parentId=parent or None, spouseId=spouse or None)
         for field, limit in [('birth', 100), ('place', 200), ('notes', 10000), ('nickname', 160), ('degree', 200), ('marriedName', 160), ('spouseName', 160), ('inLawFamily', 200)]:
             value = person.get(field, '')
@@ -43,7 +57,7 @@ def validate_people(people):
         deceased = person.get('deceased')
         if deceased is not None and type(deceased) is not bool:
             raise ValueError('Invalid deceased status.')
-        row.update(gender=gender, deceased=deceased)
+        row.update(gender=gender, deceased=deceased, dob=dob, dod=dod)
         clean.append(row)
         ids.add(key)
     parents = {p['id']: p['parentId'] for p in clean}
@@ -97,6 +111,8 @@ class Archive:
                 'married_name': "TEXT NOT NULL DEFAULT ''", 'spouse_name': "TEXT NOT NULL DEFAULT ''",
                 'in_law_family': "TEXT NOT NULL DEFAULT ''", 'gender': "TEXT NOT NULL DEFAULT 'unknown'",
                 'deceased': 'INTEGER DEFAULT NULL',
+                'dob': 'TEXT DEFAULT NULL',
+                'dod': 'TEXT DEFAULT NULL',
                 'spouse_id': 'TEXT REFERENCES people(id) DEFERRABLE INITIALLY DEFERRED'
             }.items():
                 if column not in existing:
@@ -121,13 +137,13 @@ class Archive:
     @staticmethod
     def insert(db, people):
         columns = ('id', 'name', 'parent_id', 'birth', 'place', 'notes', 'position',
-                   'nickname', 'degree', 'married_name', 'spouse_name', 'in_law_family', 'gender', 'deceased', 'spouse_id')
+                   'nickname', 'degree', 'married_name', 'spouse_name', 'in_law_family', 'gender', 'deceased', 'spouse_id', 'dob', 'dod')
         updates = ','.join(f'{key}=excluded.{key}' for key in columns[1:])
         changed = ' OR '.join(f'people.{key} IS NOT excluded.{key}' for key in columns[1:])
         sql = f"INSERT INTO people ({','.join(columns)}) VALUES ({','.join('?' for _ in columns)}) ON CONFLICT(id) DO UPDATE SET {updates} WHERE {changed}"
         db.executemany(sql, [
             (p['id'], p['name'], p['parentId'], p['birth'], p['place'], p['notes'], index,
-             p['nickname'], p['degree'], p['marriedName'], p['spouseName'], p['inLawFamily'], p['gender'], p['deceased'], p['spouseId'])
+             p['nickname'], p['degree'], p['marriedName'], p['spouseName'], p['inLawFamily'], p['gender'], p['deceased'], p['spouseId'], p['dob'], p['dod'])
             for index, p in enumerate(people)
         ])
 
@@ -135,8 +151,8 @@ class Archive:
         with self.connect() as db:
             db.execute('BEGIN')
             revision = db.execute("SELECT value FROM metadata WHERE key='revision'").fetchone()[0]
-            rows = db.execute('SELECT id,name,parent_id,birth,place,notes,nickname,degree,married_name,spouse_name,in_law_family,gender,deceased,spouse_id FROM people ORDER BY position').fetchall()
-            keys = ('id','name','parentId','birth','place','notes','nickname','degree','marriedName','spouseName','inLawFamily','gender','deceased','spouseId')
+            rows = db.execute('SELECT id,name,parent_id,birth,place,notes,nickname,degree,married_name,spouse_name,in_law_family,gender,deceased,spouse_id,dob,dod FROM people ORDER BY position').fetchall()
+            keys = ('id','name','parentId','birth','place','notes','nickname','degree','marriedName','spouseName','inLawFamily','gender','deceased','spouseId','dob','dod')
             people = [dict(zip(keys, row)) for row in rows]
             for person in people:
                 if person['deceased'] is not None:

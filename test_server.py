@@ -50,13 +50,23 @@ class ArchiveTests(unittest.TestCase):
     def test_profile_fields_round_trip_and_unknown_status_is_preserved(self):
         data = self.archive.read()
         data['people'][0].update(nickname='Anna', degree='B.Com', gender='male',
-            marriedName='Changed Name', spouseName='Partner', inLawFamily='Other family', deceased=True)
+            marriedName='Changed Name', spouseName='Partner', inLawFamily='Other family', deceased=True,
+            dob='1980-05-12', dod=None)
         data['people'][1]['deceased'] = False
+        data['people'][1]['dod'] = '2024-02-29'
         self.archive.save(data['people'], data['revision'])
         saved = Archive(self.path).read()['people']
         self.assertEqual(saved[0], data['people'][0])
         self.assertIs(saved[1]['deceased'], False)
+        self.assertEqual(saved[1]['dod'], '2024-02-29')
         self.assertIsNone(saved[2]['deceased'])
+        self.assertIsNone(saved[2]['dob'])
+        self.assertIsNone(saved[2]['dod'])
+
+    def test_rejects_invalid_birth_or_death_dates(self):
+        for fields in ({'dob':'not-a-date'}, {'dod':'2024-02-30'}, {'dob':123}):
+            with self.subTest(fields=fields), self.assertRaises(ValueError):
+                validate_people([{'id':'test','name':'Test',**fields}])
 
     def test_migrates_old_database_without_changing_people_or_revision(self):
         legacy = Path(self.temp.name) / 'legacy.sqlite3'
@@ -77,6 +87,8 @@ class ArchiveTests(unittest.TestCase):
         self.assertEqual(person['birth'], '1900')
         self.assertEqual(person['gender'], 'unknown')
         self.assertIsNone(person['deceased'])
+        self.assertIsNone(person['dob'])
+        self.assertIsNone(person['dod'])
         migrated.save(data['people'], 7)
         self.assertEqual(len(Archive(legacy).read()['people']), 1)
 
